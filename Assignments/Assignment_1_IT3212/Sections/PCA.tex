@@ -1,0 +1,45 @@
+\section{Bonus: Principal Component Analysis (10)}
+\label{sec:pca}
+
+PCA finds the directions of largest variance and re-expresses each hour by its
+coordinates along them. It is fitted on the training rows and the 48 standardised
+columns only: being variance-based, unscaled columns would make load the first
+component by unit alone, and a component of 0/1 dummies has no useful reading.
+
+\textbf{Effect on the dataset.} The features are far from independent: 26
+components hold 90\% of the variance and 31 hold 95\% (Figure~\ref{fig:pca}), a
+35\% reduction in width, and reconstructing the test year from those 31 costs
+0.27 standard deviations of RMSE. The first two are interpretable
+(Table~\ref{tab:pca}). PC1 is temperature, loading almost equally on all five
+cities and negatively on humidity: the five-cities-one-climate redundancy the
+pivot created. PC2 is the generation mix, coal and gas positive against wind, the
+merit-order effect.
+
+\textbf{What it costs.} The components are linear mixes of every feature, so
+per-feature interpretability is gone: a coefficient on PC2 is not the effect of
+coal generation. PCA is also unsupervised, keeping the most variance rather than
+what relates most to the price, so a predictive but low-variance direction can be
+discarded. The saved training set therefore keeps the original features.
+
+\begin{table}[htb]
+\centering
+\caption{The first two components.}
+\label{tab:pca}
+\small
+\begin{tabularx}{\textwidth}{@{}l r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Component} & \textbf{Variance} & \textbf{Largest loadings} \\
+\midrule
+PC1 & 16.6 \% & \col{temp} in all five cities (0.285 to 0.302), \col{humidity\_seville} ($-0.276$) \\
+PC2 & 11.7 \% & \col{price day ahead} (0.300), \col{generation fossil hard coal} (0.294), \col{fossil brown coal/lignite} (0.290), \col{wind onshore} ($-0.267$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\textwidth]{Images/fig_pca.png}
+\caption{(a) Variance per component. (b) Cumulative variance; no small set
+dominates.}
+\label{fig:pca}
+\end{figure}

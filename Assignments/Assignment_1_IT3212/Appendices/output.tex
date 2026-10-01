@@ -1,0 +1,122 @@
+\subsection{Full \col{dtypes} and \col{describe()} output}
+\label{app:output}
+
+Output of the exploration in Section~\ref{sec:explore}, reproduced verbatim from
+\col{notebooks/01\_weather.ipynb} and \col{notebooks/02\_energy.ipynb}.
+
+\subsubsection*{\col{energy\_raw.dtypes}}
+\begin{small}\begin{verbatim}
+time                                            object
+generation biomass                             float64
+generation fossil brown coal/lignite           float64
+generation fossil coal-derived gas             float64
+generation fossil gas                          float64
+generation fossil hard coal                    float64
+generation fossil oil                          float64
+generation fossil oil shale                    float64
+generation fossil peat                         float64
+generation geothermal                          float64
+generation hydro pumped storage aggregated     float64
+generation hydro pumped storage consumption    float64
+generation hydro run-of-river and poundage     float64
+generation hydro water reservoir               float64
+generation marine                              float64
+generation nuclear                             float64
+generation other                               float64
+generation other renewable                     float64
+generation solar                               float64
+generation waste                               float64
+generation wind offshore                       float64
+generation wind onshore                        float64
+forecast solar day ahead                       float64
+forecast wind offshore eday ahead              float64
+forecast wind onshore day ahead                float64
+total load forecast                            float64
+total load actual                              float64
+price day ahead                                float64
+price actual                                   float64
+\end{verbatim}\end{small}
+
+\subsubsection*{\col{weather\_raw.dtypes}}
+\begin{small}\begin{verbatim}
+dt_iso                  object
+city_name               object
+temp                   float64
+temp_min               float64
+temp_max               float64
+pressure                 int64
+humidity                 int64
+wind_speed               int64
+wind_deg                 int64
+rain_1h                float64
+rain_3h                float64
+snow_3h                float64
+clouds_all               int64
+weather_id               int64
+weather_main            object
+weather_description     object
+weather_icon            object
+\end{verbatim}\end{small}
+
+\subsubsection*{\col{energy\_raw.describe().T}}
+\begin{scriptsize}\begin{verbatim}
+                                               count     mean     std      min      50%      max
+generation biomass                           35045.0    383.5    85.4      0.0    367.0    592.0
+generation fossil brown coal/lignite         35046.0    448.1   354.6      0.0    509.0    999.0
+generation fossil coal-derived gas           35046.0      0.0     0.0      0.0      0.0      0.0
+generation fossil gas                        35046.0   5622.7  2201.8      0.0   4969.0  20034.0
+generation fossil hard coal                  35046.0   4256.1  1961.6      0.0   4474.0   8359.0
+generation fossil oil                        35045.0    298.3    52.5      0.0    300.0    449.0
+generation fossil oil shale                  35046.0      0.0     0.0      0.0      0.0      0.0
+generation fossil peat                       35046.0      0.0     0.0      0.0      0.0      0.0
+generation geothermal                        35046.0      0.0     0.0      0.0      0.0      0.0
+generation hydro pumped storage aggregated       0.0      NaN     NaN      NaN      NaN      NaN
+generation hydro pumped storage consumption  35045.0    475.6   792.4      0.0     68.0   4523.0
+generation hydro run-of-river and poundage   35045.0    972.1   400.8      0.0    906.0   2000.0
+generation hydro water reservoir             35046.0   2605.1  1835.2      0.0   2164.0   9728.0
+generation marine                            35045.0      0.0     0.0      0.0      0.0      0.0
+generation nuclear                           35047.0   6263.9   839.7      0.0   6566.0   7117.0
+generation other                             35046.0     60.2    20.2      0.0     57.0    106.0
+generation other renewable                   35046.0     85.6    14.1      0.0     88.0    119.0
+generation solar                             35046.0   1432.7  1680.1      0.0    616.0   5792.0
+generation waste                             35045.0    269.5    50.2      0.0    279.0    357.0
+generation wind offshore                     35046.0      0.0     0.0      0.0      0.0      0.0
+generation wind onshore                      35046.0   5464.5  3213.7      0.0   4849.0  17436.0
+forecast solar day ahead                     35064.0   1439.1  1677.7      0.0    576.0   5836.0
+forecast wind offshore eday ahead                0.0      NaN     NaN      NaN      NaN      NaN
+forecast wind onshore day ahead              35064.0   5471.2  3176.3    237.0   4855.0  17430.0
+total load forecast                          35064.0  28712.1  4594.1  18105.0  28906.0  41390.0
+total load actual                            35028.0  28696.9  4575.0  18041.0  28901.0  41015.0
+price day ahead                              35064.0     49.9    14.6      2.1     50.5    102.0
+price actual                                 35064.0     57.9    14.2      9.3     58.0    116.8
+\end{verbatim}\end{scriptsize}
+
+\subsubsection*{\col{weather\_raw.describe().T}}
+\begin{scriptsize}\begin{verbatim}
+               count     mean      std     min      50%         max
+temp        178396.0   289.62     8.03  262.24   289.15      315.60
+temp_min    178396.0   288.33     7.96  262.24   288.15      315.15
+temp_max    178396.0   291.09     8.61  262.24   290.15      321.15
+pressure    178396.0  1069.26  5969.63    0.00  1018.00  1008371.00
+humidity    178396.0    68.42    21.90    0.00    72.00      100.00
+wind_speed  178396.0     2.47     2.10    0.00     2.00      133.00
+wind_deg    178396.0   166.59   116.61    0.00   177.00      360.00
+rain_1h     178396.0     0.08     0.40    0.00     0.00       12.00
+rain_3h     178396.0     0.00     0.01    0.00     0.00        2.32
+snow_3h     178396.0     0.00     0.22    0.00     0.00       21.50
+clouds_all  178396.0    25.07    30.77    0.00    20.00      100.00
+weather_id  178396.0   759.83   108.73  200.00   800.00      804.00
+\end{verbatim}\end{scriptsize}
+
+\subsubsection*{The two entirely empty columns}
+\begin{small}\begin{verbatim}
+generation hydro pumped storage aggregated    n_missing=35064  n_unique=0
+forecast wind offshore eday ahead             n_missing=35064  n_unique=0
+\end{verbatim}\end{small}
+
+\subsubsection*{Why \col{profile()} reports 99.9\% zeros and not 100\%}
+\begin{small}\begin{verbatim}
+(s == 0).mean()*100          = 99.9487   <- what profile() reports
+(s.dropna() == 0).mean()*100 = 100.0000   <- share of reported hours
+len(s) = 35064, s.isna().sum() = 18, (s==0).sum() = 35046
+\end{verbatim}\end{small}

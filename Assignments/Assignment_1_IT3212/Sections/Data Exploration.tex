@@ -1,0 +1,202 @@
+\section{Data Exploration (10)}
+\label{sec:explore}
+
+We use two hourly files from Blackboard, covering Spain from 2015 to 2018
+(Table~\ref{tab:inventory}). They share a time axis, which makes the join
+possible: the weather table holds five rows per hour, one per city, the energy
+table one. The target is \col{price actual} in EUR/MWh.
+
+\begin{table}[htb]
+\centering
+\caption{Inventory of the two raw files.}
+\label{tab:inventory}
+\small
+\begin{tabularx}{\textwidth}{@{}l r r X l@{}}
+\toprule
+\textbf{File} & \textbf{Rows} & \textbf{Cols} & \textbf{Grain} & \textbf{Period (UTC)} \\
+\midrule
+\col{energy\_dataset.csv}   & 35\,064  & 29 & one hour, whole of Spain       & 2014-12-31 23:00 to 2018-12-31 22:00 \\
+\col{weather\_features.csv} & 178\,396 & 17 & one hour and one city, 5 cities & the same 35\,064 hours \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{First rows, data types and summary statistics}
+
+\col{head()} gives the first five rows, transposed so every column fits
+(Figures~\ref{fig:energy_head}, \ref{fig:weather_head}). Our \col{profile()}
+helper reports the type, distinct values, missing and zero share and range of
+every column (Figures~\ref{fig:energy_profile}, \ref{fig:weather_profile}), and
+\col{describe()} adds mean, standard deviation and quartiles
+(Figures~\ref{fig:energy_describe}, \ref{fig:weather_describe}), all exported
+from the notebooks with \col{dataframe\_image}.
+
+\textbf{Types.} The \col{dtype} column shows every energy measurement is
+\col{float64} and five weather columns \col{int64}. Both timestamps are
+\col{object}, that is text, and carry a mixed UTC offset, \texttt{+01:00} in
+winter and \texttt{+02:00} in summer, so two rows can share a clock time while
+being different instants; both are parsed to UTC first.
+
+\textbf{Summary statistics.} Two weather columns are diagnostic on their own: a
+pressure standard deviation of 5\,970\,hPa around a median of 1\,018\,hPa, and a
+wind speed of 133\,m/s, above the strongest gust ever recorded. Both are sensor
+faults, treated in Section~\ref{sec:outliers}. The \col{zero\_\%} column is the
+other warning: six energy columns are zero in 99.9\% of rows, which
+Section~\ref{sec:clean} follows up.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Images/energy_head.png}
+\caption{\col{energy\_raw.head().T}.}
+\label{fig:energy_head}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Images/weather_head.png}
+\caption{\col{weather\_raw.head().T}.}
+\label{fig:weather_head}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\textwidth]{Images/energy_profile.png}
+\caption{\col{profile(energy\_raw)}: type, distinct values, missing and zero
+share, range.}
+\label{fig:energy_profile}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/weather_profile.png}
+\caption{\col{profile(weather\_raw)}.}
+\label{fig:weather_profile}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\textwidth]{Images/energy_describe.png}
+\caption{\col{energy\_raw.describe().T}.}
+\label{fig:energy_describe}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/weather_describe.png}
+\caption{\col{weather\_raw.describe().T}.}
+\label{fig:weather_describe}
+\end{figure}
+
+\subsection{Keys, duplicates and unique values in the categorical columns}
+
+\col{time} identifies an energy row uniquely. The pair (\col{dt\_iso},
+\col{city\_name}) does not: 35\,064 timestamps and 5 cities give 175\,320
+expected rows against 178\,396 actual, an excess of 3\,076 that
+Section~\ref{sec:dedup} takes apart. \col{city\_name} also needs a strip, since
+Barcelona appears as \verb|" Barcelona"| and \col{value\_counts()} reports a
+sixth city.
+
+All categorical columns sit in the weather file (Table~\ref{tab:categorical}),
+and four describe the weather condition at four levels of detail. The relation is
+measured, not assumed: every \col{weather\_id} and \col{weather\_description}
+occurs with exactly one \col{weather\_main}, while one \col{weather\_icon}
+covers up to six. The levels are very unevenly filled
+(Figure~\ref{fig:levels}): \texttt{clear} and \texttt{clouds} hold 84.5\% of
+rows and \texttt{squall} occurs once in four years, which motivates the
+rare-level handling in Section~\ref{sec:transform}.
+
+\begin{table}[htb]
+\centering
+\caption{\col{nunique()} on the categorical columns.}
+\label{tab:categorical}
+\small
+\begin{tabularx}{\textwidth}{@{}l r X c@{}}
+\toprule
+\textbf{Column} & \textbf{Levels} & \textbf{Most common levels} & \textbf{One-to-one with \col{weather\_main}} \\
+\midrule
+\col{city\_name}           & 5  & Madrid, Bilbao, Seville, Barcelona, Valencia & not applicable \\
+\col{weather\_main}        & 12 & clear 46.3\%, clouds 38.1\%, rain 9.7\%      & reference \\
+\col{weather\_icon}        & 24 & \texttt{01n}, \texttt{01d}, \texttt{02n}     & no, up to 6 \\
+\col{weather\_id}          & 38 & 800, 801, 802                                & yes \\
+\col{weather\_description} & 43 & sky is clear, few clouds, scattered clouds   & yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Images/fig_weather_levels.png}
+\caption{Levels of \col{weather\_main} per city, log scale.}
+\label{fig:levels}
+\end{figure}
+
+\subsection{Missing values}
+\label{sec:explore-missing}
+
+\col{isna().sum()} finds no missing values in the weather file. The energy file
+has 70\,529 missing cells, but 70\,128, 99.4\%, belong to two columns empty from
+the first row to the last (Figure~\ref{fig:missing}a). The remaining 401 sit in
+21 columns and touch 47 rows, 0.134\% of the file. Six of those columns are
+constant and dropped in Section~\ref{sec:clean}, leaving 292 cells in 46 rows,
+in two patterns (Figure~\ref{fig:missing}b): 28 rows missing a single column,
+and 18 missing 14 or 15 at once. Eight generation columns are missing in exactly
+the same 18 rows, verified on their null masks. The missingness is therefore
+structural, one reporting failure per hour, not 15 independent errors.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\textwidth]{Images/fig_energy_missing.png}
+\caption{(a) Missing share per column, log scale; red bars are empty columns.
+(b) The 46 rows that still have gaps after the constant columns go.}
+\label{fig:missing}
+\end{figure}
+
+\subsection{Outliers}
+\label{sec:explore-outliers}
+
+Outliers are identified here and treated in Section~\ref{sec:outliers}. IQR
+flags values more than $1.5\times\mathrm{IQR}$ outside the quartiles, assuming
+nothing about the distribution; Z-score flags $|z|>3$, assuming normality. How
+far they disagree is the finding (Figure~\ref{fig:outlierrates}). IQR flags
+6.63\% of \col{pressure} against 0.02\% for Z-score, because half of all hours
+lie within 9\,hPa, putting the fence only 13\,hPa outside the quartiles, where
+it catches every ordinary pressure system. On zero-inflated columns such as
+\col{rain\_1h}, $Q_1=Q_3=0$ and IQR flags every non-zero value. Neither count
+decides anything by itself.
+
+A physical range check is independent of both and finds 415 pressure readings
+outside the possible 870 to 1\,050\,hPa. Wind speed has no such bound, but
+Valencia alone reaches 133\,m/s (Figure~\ref{fig:allvalues}).
+
+\begin{figure}[htb]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Images/fig_weather_outliers.png}
+    \caption{Weather columns.}
+    \label{fig:out-weather}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Images/fig_energy_outliers.png}
+    \caption{Energy columns.}
+    \label{fig:out-energy}
+\end{subfigure}
+\caption{Values flagged by each rule.}
+\label{fig:outlierrates}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\textwidth]{Images/fig_weather_box.png}
+\caption{Per-city spread; pressure and wind axes clipped as annotated.}
+\label{fig:distributions}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\textwidth]{Images/fig_weather_allvalues.png}
+\caption{Every reading, unclipped; green is possible, red is not.}
+\label{fig:allvalues}
+\end{figure}

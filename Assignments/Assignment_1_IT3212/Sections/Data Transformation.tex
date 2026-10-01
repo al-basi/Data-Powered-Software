@@ -1,0 +1,83 @@
+\section{Data Transformation (30)}
+\label{sec:transform}
+
+\subsection{Time and wind direction as features}
+
+The timestamp is an index, not a feature: used directly it would only teach the
+model that prices were high in 2018. What it carries is the daily, weekly and
+yearly cycle of demand, so hour, weekday and month are extracted as numbers.
+These and wind direction are periodic: as plain integers hour 23 and hour 0 are
+23 apart, and 359 degrees is the opposite of 1. Each becomes a $(\sin, \cos)$
+pair, placing the values on a circle so neighbours are close. \col{is\_weekend}
+is a step and stays a 0/1 flag. This replaces 8 columns with 17.
+
+\subsection{Encoding the categorical data}
+
+The only categorical columns left are the five \col{weather\_main} columns
+(Table~\ref{tab:encoding}).
+
+\dec{One-hot, not label encoding.} \col{weather\_main} is nominal: no ordering in
+which clear $<$ clouds $<$ rain means anything. Label encoding assigns integers,
+so a linear or distance-based model would read rain as twice clouds. One-hot
+gives each level its own 0/1 column and no false order, at one column per level,
+which is why the 43-level \col{weather\_description} was dropped earlier.
+
+\dec{Fold rare levels together} with \col{min\_frequency=0.01}. Three to six
+levels per city occur in under 1\% of training hours, and a dummy that is 1 in a
+handful of rows carries no signal. Merging them into one \col{infrequent} column
+per city takes the dummy count from 45 to 29.
+
+\dec{Fit on training rows, ignore unknown levels.} The encoder learns the level
+set from 2015 to 2017; one appearing only in 2018 becomes all zeros rather than
+an error. No level is dropped, since the dummy trap only matters for an
+unregularised model.
+
+\begin{table}[htb]
+\centering
+\caption{One-hot encoding of \col{weather\_main}, on training rows.}
+\label{tab:encoding}
+\small
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+ & \textbf{Barcelona} & \textbf{Bilbao} & \textbf{Madrid} & \textbf{Seville} & \textbf{Valencia} & \textbf{Total} \\
+\midrule
+clear \%              & 40.1 & 24.7 & 60.6 & 67.9 & 46.4 & \\
+clouds \%             & 48.2 & 46.1 & 29.5 & 20.0 & 47.0 & \\
+rain \%               &  9.4 & 21.3 &  6.1 &  6.1 &  5.5 & \\
+\midrule
+levels in training    & 9 & 9 & 9 & 10 & 8 & 45 \\
+levels below 1 \%     & 6 & 3 & 4 &  3 & 5 & 21 \\
+dummy columns kept    & 4 & 7 & 6 &  8 & 4 & 29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature scaling}
+
+\textbf{Why it is necessary.} The features live on very different scales: load
+around 30\,000\,MW, temperature around 290\,K, wind speed 0 to 10\,m/s, dummies 0
+or 1 (Figure~\ref{fig:scaling}a). Any method measuring distance or penalising
+coefficient size, such as k-NN, SVM, ridge, lasso, PCA and neural networks, would
+be dominated by the largest-numbered columns because of their unit, not their
+importance, and gradient descent converges faster on a shared range. Tree-based
+models are the exception, using only rank order.
+
+\dec{Z-score standardisation, not Min-Max.} Standardisation maps each column to
+mean 0 and standard deviation 1 on the training rows
+(Figure~\ref{fig:scaling}b). Min-Max maps the training range onto $[0,1]$ and
+fails twice: the range is set by the most extreme training hour, squeezing
+ordinary hours into a narrow band, and nothing keeps 2018 inside $[0,1]$, so 10
+of the 48 scaled columns leave it on the test set
+(Figure~\ref{fig:scaling}c). Standardisation has no such hard edge.
+
+\dec{Scale only the continuous columns.} 48 of the 94 features are standardised.
+The other 46, the dummies, flags and sine and cosine pairs, are already bounded
+within $[-1,1]$. The target stays in EUR/MWh, so errors stay readable.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\textwidth]{Images/fig_scaling.png}
+\caption{(a, b) Five features before and after standardisation. (c) Under
+Min-Max, ten columns exceed the training range in 2018.}
+\label{fig:scaling}
+\end{figure}

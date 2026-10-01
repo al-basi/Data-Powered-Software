@@ -10,3 +10,19 @@ __pycache__/
 
 datasets/interim/
 datasets/processed/
+
+# LaTeX build artifacts
+Assignments/*.aux
+Assignments/*.log
+Assignments/*.out
+Assignments/*.fls
+Assignments/*.fdb_latexmk
+Assignments/*.synctex.gz
+Assignments/Assignment_1_IT3212/*.aux
+Assignments/Assignment_1_IT3212/*.log
+Assignments/Assignment_1_IT3212/*.out
+Assignments/Assignment_1_IT3212/*.bbl
+Assignments/Assignment_1_IT3212/*.bcf
+Assignments/Assignment_1_IT3212/*.blg
+Assignments/Assignment_1_IT3212/*.run.xml
+Assignments/Assignment_1_IT3212/*.toc
