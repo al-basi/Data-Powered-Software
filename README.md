@@ -8,3 +8,18 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 Then pick `.venv` as the kernel/interpreter in VS Code. New terminals auto-activate it after that, no need to repeat these steps.
+
+## Assignment 2 plan
+
+Datasets (both from Blackboard):
+* **Intel Image Classification** (Intel): natural scenes, used for most tasks.
+* **Facial emotion recognition** (Faces): face images, used for PCA and the LBP face example.
+
+| Task | Dataset | Preprocessing | Images |
+|---|---|---|---|
+| Fourier (DFT, low pass, high pass, compression) | Intel | Grayscale, [0, 1]. Add synthetic noise to one image for the low pass filter. | 1 to 3 |
+| PCA | Faces | Grayscale, scale to [0, 1], flatten to one row per image. | A few thousand |
+| HOG | Intel | Grayscale. Mix of simple and complex scenes. Parameter sweep on 1 image. | 3 to 4 |
+| LBP | Intel + Faces | Grayscale. One scene, one texture (forest or glacier), one face. | 3 to 4 |
+| Blob detection | Intel | Grayscale. Same images as contour detection. Parameter sweep on 1 to 2 images. | 4 to 6 |
+| Contour detection | Intel | Grayscale. Same images as blob detection. Parameter sweep on 1 to 2 images. | 4 to 6 |
