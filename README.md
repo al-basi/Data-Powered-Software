@@ -10,6 +10,7 @@ pip install -r requirements.txt
 Then pick `.venv` as the kernel/interpreter in VS Code. New terminals auto-activate it after that, no need to repeat these steps.
 
 ## Assignment 2 plan
+Before adding and commiting, PLEASE clean the outputs of the notebooks so you dont commit the outputs too !!
 
 Datasets (both from Blackboard):
 * **Intel Image Classification** (Intel): natural scenes, used for most tasks.
