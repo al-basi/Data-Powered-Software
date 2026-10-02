@@ -14,7 +14,7 @@ Before adding and commiting, PLEASE clean the outputs of the notebooks so you do
 
 Datasets (both from Blackboard):
 * **Intel Image Classification** (Intel): natural scenes, used for most tasks.
-* **Facial emotion recognition** (Faces): face images, used for PCA and the LBP face example.
+* **Facial emotion recognition** (Faces): face images, used for PCA and the LBP face example. This dataset only has around 150 images, so maybe it is better to use `olivetti_faces` from sckit since PCA could use more images
 
 | Task | Dataset | Preprocessing | Images |
 |---|---|---|---|
@@ -24,3 +24,8 @@ Datasets (both from Blackboard):
 | LBP | Intel + Faces | Grayscale. One scene, one texture (forest or glacier), one face. | 3 to 4 |
 | Blob detection | Intel | Grayscale. Same images as contour detection. Parameter sweep on 1 to 2 images. | 4 to 6 |
 | Contour detection | Intel | Grayscale. Same images as blob detection. Parameter sweep on 1 to 2 images. | 4 to 6 |
+
+## Data
+
+* `Dataset/` holds the full datasets. It is gitignored, so each person downloads them from Canvas and places them there (`Dataset/Intel/`).
+* `samples/` holds the few original images used in the report. It is committed, so the notebooks run for anyone who clones the repo. 
