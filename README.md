@@ -32,7 +32,7 @@ Datasets (both from Blackboard):
 
 ### Olivetti faces (PCA and the LBP face)
 `fetch_olivetti_faces()` can fail with `HTTP Error 403`, since figshare blocks downloads from Python. Fix (once per machine):
-1. Open https://ndownloader.figshare.com/files/5976027 in the browser. This downloads `olivettifaces.mat`.
+1. Download `olivettifaces.mat` in the browser from the original source: https://cs.nyu.edu/~roweis/data/olivettifaces.mat (or the figshare copy: https://ndownloader.figshare.com/files/5976027).
 2. From the repo folder, with `.venv` active: `python src/setup_olivetti.py`
 
 This puts the file in the scikit-learn cache, so `fetch_olivetti_faces()` works afterwards, and saves `samples/face_0_gray.jpg`.
