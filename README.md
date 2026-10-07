@@ -29,3 +29,10 @@ Datasets (both from Blackboard):
 
 * `Dataset/` holds the full datasets. It is gitignored, so each person downloads them from Canvas and places them there (`Dataset/Intel/`).
 * `samples/` holds the few original images used in the report. It is committed, so the notebooks run for anyone who clones the repo. 
+
+### Olivetti faces (PCA and the LBP face)
+`fetch_olivetti_faces()` can fail with `HTTP Error 403`, since figshare blocks downloads from Python. Fix (once per machine):
+1. Open https://ndownloader.figshare.com/files/5976027 in the browser. This downloads `olivettifaces.mat`.
+2. From the repo folder, with `.venv` active: `python src/setup_olivetti.py`
+
+This puts the file in the scikit-learn cache, so `fetch_olivetti_faces()` works afterwards, and saves `samples/face_0_gray.jpg`.
