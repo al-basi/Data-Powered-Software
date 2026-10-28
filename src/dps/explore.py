@@ -17,11 +17,6 @@ def profile(df):
              "n_unique": s.nunique(dropna=True),
              "missing_%": round(s.isna().mean()*100, 2)}
         if pd.api.types.is_numeric_dtype(s):
-            # zero_% is the share of the REPORTED hours that are zero.
-            # (s == 0) is False for NaN, so without dropna() the missing hours
-            # would sit in the denominator and a column of nothing but zeros
-            # would read 99.9 % instead of 100 %. A fully empty column has no
-            # reported hours, so its share is NaN, like its min/median/max.
             r.update({"zero_%": round((s.dropna() == 0).mean()*100, 1),
                       "min": s.min(), "median": s.median(), "max": s.max(),
                       "CV": round(s.std()/s.mean(), 3) if s.mean() else np.nan})

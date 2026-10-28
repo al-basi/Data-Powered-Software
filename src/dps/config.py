@@ -30,5 +30,5 @@ TARGET = "price actual"
 
 TEST_START = "2018-01-01"       # test = whole of 2018, train = 2015-2017 (chronological split)
 
-CAP_VARS = ["pressure", "wind_speed"]   # unbounded weather measurements with implausible tails left after BOUNDS
+CAP_VARS = ["pressure", "wind_speed"]   # unbounded weather measurements
 CAP_Q    = (0.01, 0.99)
