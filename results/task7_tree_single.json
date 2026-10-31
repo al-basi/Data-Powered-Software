@@ -1,0 +1,16 @@
+{
+ "model":"tree_single",
+ "task":"task7",
+ "MAE":6.4236302566,
+ "RMSE":9.668365824,
+ "R2":0.3729198781,
+ "fit_s":0.181,
+ "predict_s":0.0026,
+ "n_params":7,
+ "n_test":8758,
+ "machine":"vm (2 cores)",
+ "when":"2026-10-31 01:39",
+ "seeds":1,
+ "train_RMSE":10.4848701584,
+ "max_depth":2
+}
