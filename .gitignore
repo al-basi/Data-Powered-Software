@@ -12,3 +12,5 @@ datasets/interim/
 datasets/processed/
 
 Assignments/Assignment_1_IT3212/
+Assignments/Assignment_3_IT3212/
+results/*.log

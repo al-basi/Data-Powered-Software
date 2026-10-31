@@ -1,0 +1,28 @@
+{
+ "model":"dnn_untuned",
+ "task":"task9",
+ "MAE":8.3077817168,
+ "RMSE":10.3693894472,
+ "R2":0.2781938574,
+ "fit_s":6.387,
+ "predict_s":0.0053,
+ "n_params":45313,
+ "n_test":8758,
+ "machine":"ZBOOK-FURY (16 cores)",
+ "when":"2026-10-30 22:33",
+ "RMSE_std":0.3033893269,
+ "seeds":5,
+ "epochs":39.2,
+ "hyperparameters":{
+  "n_layers":3,
+  "width":128,
+  "dropout":0.0,
+  "lr":0.001,
+  "weight_decay":0.0,
+  "batch_size":256,
+  "batch_norm":false,
+  "linear_skip":false
+ },
+ "residual_on_day_ahead":false,
+ "tuning_s":0.0
+}
