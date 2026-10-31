@@ -1,0 +1,19 @@
+{
+ "model":"boosting_tree",
+ "task":"task7",
+ "MAE":6.7744007504,
+ "RMSE":9.1634697793,
+ "R2":0.4367038424,
+ "fit_s":4.79,
+ "predict_s":0.0084,
+ "n_params":231,
+ "n_test":8758,
+ "machine":"vm (2 cores)",
+ "when":"2026-10-31 01:39",
+ "seeds":1,
+ "train_RMSE":8.4007974021,
+ "n_estimators":33,
+ "max_depth":2,
+ "learning_rate":0.1,
+ "tuning_s":263.0
+}
