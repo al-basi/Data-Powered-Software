@@ -76,6 +76,11 @@ def _table(rows, models):
     return table[[(m, k) for m in models for k in metrics]]
 
 
+def months_helped(table):
+    """The months helped column of a drop-one table as numbers, one column per model."""
+    return table.xs("months helped", axis=1, level=1).apply(lambda s: s.str.split("/").str[0].astype(int))
+
+
 def drop_one(X, y, candidates, models=None, folds=None, n_jobs=-1):
     models = models or list(MODELS)
     _check(X, candidates, models)
@@ -116,3 +121,25 @@ def add_one(X, y, candidates, base, models=None, folds=None, n_jobs=-1):
     rows = [{"feature": name, "model": m, **_gain(e_with=errors[m, name], e_without=errors[m, "__base__"])}
             for m in models for name in candidates]
     return _table(rows, models)
+
+
+def backward_elimination(X, y, candidates, models=None, folds=None, n_jobs=-1):
+    """Recursive feature elimination on groups, one row per round.
+
+    Each round runs drop_one on the groups that are left and removes the weakest one, the group whose best
+    model is helped in the fewest months (ties broken by the mean over the models). The last row is the one
+    group that is left.
+    """
+    current, rows = dict(candidates), []
+    while True:
+        cols = [c for c in X.columns if any(c in g for g in current.values())]
+        if len(current) == 1:
+            rows.append({"groups": 1, "n columns": len(cols), "columns": cols, "removed": None, "best months": None})
+            break
+        months = months_helped(drop_one(X[cols], y, current, models, folds, n_jobs))
+        score = pd.DataFrame({"max": months.max(axis=1), "mean": months.mean(axis=1)})
+        weakest = score.sort_values(["max", "mean"]).index[0]
+        rows.append({"groups": len(current), "n columns": len(cols), "columns": cols,
+                     "removed": weakest, "best months": int(score.loc[weakest, "max"])})
+        del current[weakest]
+    return pd.DataFrame(rows).set_index("groups")
