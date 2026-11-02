@@ -1,19 +1,21 @@
 {
  "model":"dnn_untuned",
  "task":"task9",
- "MAE":8.3077817168,
- "RMSE":10.3693894472,
- "R2":0.2781938574,
- "fit_s":6.387,
- "predict_s":0.0053,
- "n_params":45313,
- "n_test":8758,
+ "MAE":5.5593651426,
+ "RMSE":7.5384946222,
+ "R2":0.6185279596,
+ "fit_s":5.057,
+ "predict_s":0.0066,
+ "n_params":44289,
+ "n_test":8756,
  "machine":"ZBOOK-FURY (16 cores)",
- "when":"2026-10-30 22:33",
- "RMSE_std":0.3033893269,
+ "when":"2026-11-02 12:35",
+ "RMSE_std":0.2310995943,
  "seeds":5,
- "epochs":39.2,
+ "epochs":7.8,
  "hyperparameters":{
+  "inputs":"all",
+  "base":"none",
   "n_layers":3,
   "width":128,
   "dropout":0.0,
@@ -23,6 +25,5 @@
   "batch_norm":false,
   "linear_skip":false
  },
- "residual_on_day_ahead":false,
  "tuning_s":0.0
 }

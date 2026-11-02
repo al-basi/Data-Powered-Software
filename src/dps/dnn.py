@@ -55,8 +55,7 @@ class DNN:
 
     If validation data is passed to fit(), training stops once the validation loss
     has not improved for `patience` epochs and the best epoch's weights are kept.
-    Without validation data it trains for exactly `epochs` epochs; this is used for
-    the final refit on all training years, with the epoch count found on validation.
+    Without validation data it trains for exactly `epochs` epochs.
     """
 
     def __init__(self, n_layers=3, width=128, dropout=0.0, lr=1e-3, weight_decay=0.0,
@@ -76,12 +75,14 @@ class DNN:
         return (y - self.y_mean) / self.y_std if self.task == "regression" else y
 
     def fit(self, X, y, X_val=None, y_val=None, on_epoch=None, base=None, base_val=None):
-        """on_epoch(epoch, val_loss) is called after every epoch; it can raise to stop
-        early (Optuna uses this for pruning).
+        """on_epoch(epoch, best_score) is called after every epoch with the best validation
+        score so far: the RMSE in target units (EUR/MWh) for regression, the loss for
+        classification. It is on the same scale whatever the target standardisation, so
+        trials can be compared; it can raise to stop early (Optuna uses this for pruning).
 
-        base (regression only): a known first guess that the network corrects, here the
-        day-ahead price in EUR/MWh. The network then learns y - base, and predict()
-        adds base back, so the output is still the price.
+        base (regression only): a known first guess that the network corrects, here a
+        naive forecast known at 12:00 the day before, in EUR/MWh. The network then learns
+        y - base, and predict() adds base back, so the output is still the price.
         """
         torch.manual_seed(self.seed)
         gen = torch.Generator().manual_seed(self.seed)
@@ -128,15 +129,15 @@ class DNN:
                 continue
             val_loss = self._eval_loss(Xv, yv, loss_fn)
             self.history["val_loss"].append(val_loss)
-            if on_epoch is not None:
-                on_epoch(epoch, val_loss)
             if val_loss < best - 1e-6:
                 best, best_state, since_best = val_loss, copy.deepcopy(self.model.state_dict()), 0
                 self.best_epoch = epoch + 1          # the epoch whose weights are kept
             else:
                 since_best += 1
-                if since_best >= self.patience:
-                    break
+            if on_epoch is not None:
+                on_epoch(epoch, self._score(best))
+            if since_best >= self.patience:
+                break
 
         if has_val:
             if best_state is None:
@@ -163,9 +164,13 @@ class DNN:
             return out if base is None else out + np.asarray(base, dtype=np.float32).ravel()
         return (out > 0).astype(int)
 
+    def _score(self, loss):
+        """A validation loss in comparable units: RMSE in EUR/MWh for regression."""
+        return float(np.sqrt(loss) * self.y_std) if self.task == "regression" else float(loss)
+
     def val_rmse(self):
         """Best validation RMSE in target units (EUR/MWh for regression)."""
-        return float(np.sqrt(self.best_val_loss) * self.y_std)
+        return self._score(self.best_val_loss)
 
     def predict_proba(self, X):
         """Probability of the positive class (classification only)."""
