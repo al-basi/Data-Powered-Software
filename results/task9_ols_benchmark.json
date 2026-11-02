@@ -1,0 +1,13 @@
+{
+ "model":"ols_benchmark",
+ "task":"task9",
+ "MAE":4.885788755,
+ "RMSE":6.879029568,
+ "R2":0.6825894092,
+ "fit_s":0.564,
+ "predict_s":0.008,
+ "n_params":87,
+ "n_test":8756,
+ "machine":"ZBOOK-FURY (16 cores)",
+ "when":"2026-11-02 12:35"
+}
