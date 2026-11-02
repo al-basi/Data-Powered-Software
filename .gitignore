@@ -9,7 +9,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 datasets/interim/
-datasets/processed/
+#datasets/processed/
 
 Assignments/Assignment_1_IT3212/
 Assignments/Assignment_3_IT3212/
