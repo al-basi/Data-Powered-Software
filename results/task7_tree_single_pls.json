@@ -1,0 +1,17 @@
+{
+ "model":"tree_single_pls",
+ "task":"task7",
+ "MAE":6.6639987386,
+ "RMSE":8.7243603943,
+ "R2":0.489454731,
+ "fit_s":0.031,
+ "predict_s":0.0008,
+ "n_params":7,
+ "n_test":8756,
+ "machine":"vm (2 cores)",
+ "when":"2026-11-02 21:54",
+ "seeds":1,
+ "train_RMSE":8.5697647863,
+ "inputs":"pls",
+ "max_depth":2
+}
