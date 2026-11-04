@@ -1,0 +1,19 @@
+{
+ "model":"bagging_mlp_selected",
+ "task":"task7",
+ "MAE":5.1394581694,
+ "RMSE":7.0973988132,
+ "R2":0.662090709,
+ "fit_s":89.998,
+ "predict_s":0.1328,
+ "n_params":38027,
+ "n_test":8756,
+ "machine":"vm (2 cores)",
+ "when":"2026-11-02 21:54",
+ "seeds":3,
+ "train_RMSE":3.9491821461,
+ "inputs":"selected",
+ "RMSE_std":0.0776482317,
+ "n_estimators":11,
+ "tuning_s":240.8
+}

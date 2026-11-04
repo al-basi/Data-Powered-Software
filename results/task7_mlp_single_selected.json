@@ -1,0 +1,22 @@
+{
+ "model":"mlp_single_selected",
+ "task":"task7",
+ "MAE":5.5312106446,
+ "RMSE":7.6002217241,
+ "R2":0.6124339427,
+ "fit_s":14.273,
+ "predict_s":0.0069,
+ "n_params":3457,
+ "n_test":8756,
+ "machine":"vm (2 cores)",
+ "when":"2026-11-02 21:54",
+ "seeds":5,
+ "train_RMSE":4.2159882264,
+ "inputs":"selected",
+ "RMSE_std":0.144831495,
+ "hidden_layer_sizes":[
+  64,
+  32
+ ],
+ "alpha":0.001
+}

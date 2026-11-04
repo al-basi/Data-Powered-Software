@@ -1,0 +1,22 @@
+{
+ "model":"transfer_mlp_pls",
+ "task":"task8",
+ "MAE":5.167551001,
+ "RMSE":7.2001127981,
+ "R2":0.652179833,
+ "fit_s":8.941,
+ "predict_s":0.0083,
+ "n_params":2561,
+ "n_test":8756,
+ "machine":"vm (2 cores)",
+ "when":"2026-11-04 02:22",
+ "seeds":5,
+ "RMSE_std":0.1275961426,
+ "train_RMSE":7.1600995739,
+ "inputs":"pls",
+ "source":"2015-2016",
+ "target":"2017",
+ "fine_tune_lr":0.0001,
+ "pretrain_s":5.425,
+ "fine_tune_s":3.516
+}
