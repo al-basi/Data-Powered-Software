@@ -4,10 +4,10 @@
  "MAE":4.885788755,
  "RMSE":6.879029568,
  "R2":0.6825894092,
- "fit_s":0.203,
- "predict_s":0.0062,
+ "fit_s":0.279,
+ "predict_s":0.0267,
  "n_params":null,
  "n_test":8756,
  "machine":"LAPTOP-U3357EVO (8 cores)",
- "when":"2026-11-05 09:10"
+ "when":"2026-11-05 13:47"
 }
