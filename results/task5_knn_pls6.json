@@ -1,0 +1,13 @@
+{
+ "model":"knn_pls6",
+ "task":"task5",
+ "MAE":5.4893966684,
+ "RMSE":7.5605613213,
+ "R2":0.6165796658,
+ "fit_s":0.271,
+ "predict_s":0.5359,
+ "n_params":null,
+ "n_test":8756,
+ "machine":"LAPTOP-U3357EVO (8 cores)",
+ "when":"2026-11-05 09:10"
+}

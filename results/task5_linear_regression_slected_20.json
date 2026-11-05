@@ -1,0 +1,13 @@
+{
+ "model":"linear_regression_slected_20",
+ "task":"task5",
+ "MAE":4.7465458111,
+ "RMSE":6.8218050545,
+ "R2":0.6878483248,
+ "fit_s":0.059,
+ "predict_s":0.0069,
+ "n_params":null,
+ "n_test":8756,
+ "machine":"LAPTOP-U3357EVO (8 cores)",
+ "when":"2026-11-05 08:18"
+}

@@ -1,0 +1,13 @@
+{
+ "model":"decision_tree",
+ "task":"task5",
+ "MAE":5.8417648181,
+ "RMSE":8.0534342395,
+ "R2":0.5649598954,
+ "fit_s":0.657,
+ "predict_s":0.008,
+ "n_params":null,
+ "n_test":8756,
+ "machine":"LAPTOP-U3357EVO (8 cores)",
+ "when":"2026-11-05 09:10"
+}
