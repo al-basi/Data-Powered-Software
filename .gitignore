@@ -8,3 +8,5 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
+datasets/
+Assignment_4_IT3212
