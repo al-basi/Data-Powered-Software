@@ -10,3 +10,6 @@ __pycache__/
 
 datasets/
 Assignment_4_IT3212
+# A4 experiment output: only the summary tables/figure are tracked (runs are ~200 MB)
+results/*
+!results/summary/
