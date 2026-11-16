@@ -24,6 +24,16 @@ Pipeline (`scripts/jobs.py` writes the job lists, `scripts/run_jobs.sh` runs the
 2. **Main experiment** (`results/main/`): 2 algorithms × A, B, C × seeds 0–4 with the tuned config; B agents are
    also evaluated on D.
 3. **Part 3** (`results/part3/`): one factor at a time around the tuned config, setting B, seeds 0–4.
+4. **Part 3 checks** (after the above):
+   - `python -m scripts.jobs diag | JOBS=20 PYTHON=.venv/bin/python bash scripts/run_jobs.sh results/diag`: diagnostic, B and C
+     again with failure reward 0 (P4).
+   - `python -m scripts.cross_eval results/main A B results/cross`: A agents played in B (P3).
+   - `python -m scripts.predictions results/main results/cross results/diag > results/summary/predictions.md`: every
+     Part 1 prediction checked against its own "Wrong if" rule, plus the three states in the evaluation traces.
+   - `python -m scripts.place_states results/main results/states`: the three states placed by hand as the sheet
+     planned (positions written into RAM, 5 variations per state, all 10 B agents), plus the same check at every
+     qualifying place, with Ms. Pac-Man facing both ways in States 1 and 3. Writes `results/states/states.md`,
+     `states_flipped.md` and `placements*.csv` (a few minutes).
 
 Defaults in `a4/agents.py` are the starting point of tuning, not the reported config. Q-learning is Watkins's
 Q(λ) (replacing traces, cut after exploratory actions, truncated below 0.001); `lam=0` gives one-step Q-learning.

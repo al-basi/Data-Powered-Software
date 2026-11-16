@@ -12,6 +12,7 @@ from a4.maze import ram_to_px
 SUE_RGB = (180, 122, 48)
 
 
+# Plays random games in B and D and prints the checks listed at the top of this file.
 def main(episodes=100):
     for setting in ["B", "D"]:
         env = make_env(setting, "features")

@@ -4,6 +4,7 @@
     python -m scripts.jobs select DIR      # pick the tuned config from DIR's test episodes -> JSON on stdout
     python -m scripts.jobs main            # Part 2: 2 algorithms x A,B,C x 5 seeds (tuned config)
     python -m scripts.jobs part3           # Part 3: one factor at a time around the tuned config, B, 5 seeds
+    python -m scripts.jobs diag            # Part 3 diagnostic: B and C with failure reward 0 (P4)
 Run them all with scripts/overnight.sh (tune -> select -> main -> part3).
 
 Tuning protocol (same for both algorithms):
@@ -33,10 +34,12 @@ SPACES = {
 }
 
 
+# --hp key=value arguments for a4.run.
 def hp_args(hp):
     return ("--hp " + " ".join(f"{k}={v}" for k, v in hp.items())) if hp else ""
 
 
+# The 12 configurations per algorithm: the default plus 11 random draws (fixed RNG seed).
 def configs(algo):
     rng = np.random.default_rng(2026 if algo == "q" else 2027)
     out, seen = [{}], set()
@@ -49,6 +52,7 @@ def configs(algo):
     return out
 
 
+# Tuning jobs: every configuration x A,B x tuning seeds, no final evaluation.
 def tune():
     for algo in ["q", "ppo"]:
         for i, c in enumerate(configs(algo)):
@@ -58,6 +62,7 @@ def tune():
                       f"--eval-episodes 0 --no-trace {hp_args(c)}".rstrip())
 
 
+# Scores each configuration on its test episodes and prints the winners as JSON (protocol above).
 def select(d):
     import pandas as pd
     rows = []
@@ -81,11 +86,13 @@ def select(d):
     print(json.dumps(best, indent=1))
 
 
+# Part 2 jobs: both algorithms x A,B,C x 5 seeds with the tuned configuration.
 def main_jobs(hp_file):
     for algo, s, seed in itertools.product(["q", "ppo"], "ABC", TRAIN_SEEDS):
         print(f"{algo}_{s}_s{seed} --algo {algo} --setting {s} --seed {seed} --hp-file {hp_file}")
 
 
+# One-factor-at-a-time changes around the tuned configuration, per algorithm.
 def part3_variants(algo, base):
     from a4.agents import PPO_DEFAULTS, Q_DEFAULTS
     b = {**(Q_DEFAULTS if algo == "q" else PPO_DEFAULTS), **base}
@@ -106,6 +113,7 @@ def part3_variants(algo, base):
     return [(tag, hp) for tag, hp in v if any(b.get(k) != val for k, val in hp.items())]
 
 
+# Part 3 jobs: each variant in B with 5 seeds.
 def part3(hp_file):
     tuned = json.loads(Path(hp_file).read_text())
     for algo in ["q", "ppo"]:
@@ -113,6 +121,14 @@ def part3(hp_file):
             for seed in TRAIN_SEEDS:
                 print(f"{algo}_B_s{seed}_{tag} --algo {algo} --setting B --seed {seed} --tag {tag} "
                       f"--hp-file {hp_file} --no-trace {hp_args(hp)}".rstrip())
+
+
+def diag(hp_file):
+    """Part 3 diagnostic: B and C again with the sheet's original failure reward (0 instead of -1).
+    Tests whether the -1 for failure (Section 4.2) is why the step penalty did not shorten failures (P4)."""
+    for algo, s, seed in itertools.product(["q", "ppo"], "BC", TRAIN_SEEDS):
+        print(f"{algo}_{s}_s{seed}_fail0 --algo {algo} --setting {s} --seed {seed} --tag fail0 "
+              f"--fail-reward 0 --hp-file {hp_file} --no-trace")
 
 
 if __name__ == "__main__":
@@ -125,3 +141,5 @@ if __name__ == "__main__":
         main_jobs(sys.argv[2] if len(sys.argv) > 2 else "a4/tuned_hp.json")
     elif cmd == "part3":
         part3(sys.argv[2] if len(sys.argv) > 2 else "a4/tuned_hp.json")
+    elif cmd == "diag":
+        diag(sys.argv[2] if len(sys.argv) > 2 else "a4/tuned_hp.json")

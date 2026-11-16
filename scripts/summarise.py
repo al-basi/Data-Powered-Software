@@ -23,6 +23,7 @@ NAME = {"ppo": "PPO", "q": "Q(λ)"}
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 
 
+# One row per run x evaluation setting, read from run.json and eval_*.csv.
 def run_rows(root):
     rows = []
     for d in sorted(Path(root).glob("*_s*")):
@@ -45,6 +46,7 @@ def run_rows(root):
     return pd.DataFrame(rows)
 
 
+# Mean and sd over seeds per group, plus the per-seed success list.
 def agg(df, keys):
     m = ["success", "failure", "timeout", "mean_return", "mean_pellets", "len_success", "len_failure", "train_s"]
     g = df.groupby(keys)
@@ -54,6 +56,7 @@ def agg(df, keys):
     return out.reset_index()
 
 
+# Writes a table as markdown (floats to 2 decimals).
 def to_md(df, cols, path):
     d = df[cols].copy()
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
@@ -62,6 +65,7 @@ def to_md(df, cols, path):
     Path(path).write_text("\n".join(lines) + "\n")
 
 
+# Learning-curve figure: test success against training decisions, one panel per setting.
 def curves(root, out):
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.4), sharey=True)
     for ax, s in zip(axes, "ABC"):
@@ -95,6 +99,7 @@ def curves(root, out):
     fig.savefig(out, dpi=200)
 
 
+# Builds the Part 2 table, the learning curves and, if a Part 3 folder is given, the Part 3 table.
 def main():
     main_dir = Path(sys.argv[1])
     out = main_dir.parent / "summary"
