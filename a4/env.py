@@ -40,6 +40,7 @@ FEATURES = (["pac_x", "pac_y"] + [f"pac_dir_{i}" for i in range(4)]
 _MAZE = None  # identical in every episode (first maze), built once per process
 
 
+# Ghost distance band: 0 near, 1 medium, 2 far (thresholds in config.py).
 def _band(d):
     return 0 if d <= C.GHOST_NEAR else (1 if d <= C.GHOST_MEDIUM else 2)
 
@@ -51,6 +52,7 @@ def _geom_move(dx, dy):
     return DOWN if dy >= 0 else UP
 
 
+# Turns the Atari game into our task: 5 actions, our rewards and outcomes, table or feature observations.
 class PacmanTask(gym.Wrapper):
     def __init__(self, env, step_penalty=0.0, obs_type="features"):
         super().__init__(env)
@@ -63,13 +65,16 @@ class PacmanTask(gym.Wrapper):
         # table observation space is set on first reset (needs the maze size)
 
     # ------------------------------------------------------------------ helpers
+    # Number of Q-table rows: maze nodes x ghost move (4) x ghost band (3) x pellet move (4).
     @property
     def n_states(self):
         return self.maze.n * 4 * 3 * 4
 
+    # The console's 128-byte RAM (positions, ghost count, pellet counter, animation).
     def _ram(self):
         return self.env.unwrapped.ale.getRAM()
 
+    # Marks pellets next to Ms. Pac-Man as eaten once their pixels are gone from the screen.
     def _update_pellets(self, frame, pac_px):
         near = np.nonzero(self.pellet_left
                           & (np.abs(self.maze.pellet_px[:, 0] - pac_px[0]) <= 8)
@@ -107,6 +112,7 @@ class PacmanTask(gym.Wrapper):
             ghosts.append(dict(active=g < n_active, x=gx, y=gy, node=gn, dist=dist, move=move))
         return ghosts
 
+    # Reads RAM and screen, returns the Q-table row or the PPO features, and keeps the details for info/traces.
     def _observe(self, frame):
         ram = self._ram()
         pac_px = ram_to_px(int(ram[RAM_PAC_X]), int(ram[RAM_PAC_Y]))
@@ -150,6 +156,7 @@ class PacmanTask(gym.Wrapper):
         return v
 
     # ------------------------------------------------------------------ gym API
+    # New episode: builds the maze once, then resets pellets, lives and counters.
     def reset(self, **kw):
         global _MAZE
         frame, info = self.env.reset(**kw)
@@ -166,6 +173,7 @@ class PacmanTask(gym.Wrapper):
         obs = self._observe(frame)
         return obs, self._info(info, outcome=None)
 
+    # One decision: step penalty, then success (40 pellets), failure (caught) or timeout (1000 decisions).
     def step(self, action):
         frame, game_r, term, trunc, info = self.env.step(int(action))
         self.t += 1
@@ -185,12 +193,14 @@ class PacmanTask(gym.Wrapper):
         obs = self._observe(frame)
         return obs, reward, term, trunc, self._info(info, outcome, pellets)
 
+    # Adds what the agent saw and the outcome to info (used by the logs and traces).
     def _info(self, info, outcome, pellets=0):
         info = dict(info)
         info.update(self.last, outcome=outcome, pellets=pellets, decisions=self.t, game_score=self.score)
         return info
 
 
+# Builds the game for one setting (mode, sticky actions, step penalty from config.SETTINGS).
 def make_env(setting="B", obs_type="features", render_mode=None):
     s = C.SETTINGS[setting]
     env = gym.make(C.ENV_ID, mode=s["mode"], frameskip=C.FRAMESKIP,

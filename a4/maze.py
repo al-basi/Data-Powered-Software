@@ -25,6 +25,7 @@ _DIRS = {UP: (-1, 0), RIGHT: (0, 1), LEFT: (0, -1), DOWN: (1, 0)}
 INF = 10_000
 
 
+# Maze graph read from the first frame: walls, pellets, nodes, edges and all-pairs maze distances.
 class Maze:
     def __init__(self, frame):
         f = frame[:PLAY_H]
@@ -99,18 +100,22 @@ class Maze:
              + np.abs(gy[..., None] + 0.5 - self.node_px[:, 1]) / 12)
         self._lookup = d.argmin(-1).astype(np.int16)
 
+    # True if the 2x2 pixel block at (x, y) has no wall.
     def _free(self, x, y):
         xi, yi = int(round(x - .5)), int(round(y - .5))
         return not self.wall[yi:yi + 2, xi:xi + 2].any()
 
+    # True if the straight line between two points never touches a wall.
     def _seg(self, x0, y0, x1, y1):
         m = int(max(abs(x1 - x0), abs(y1 - y0)))
         return all(self._free(x0 + t * (x1 - x0), y0 + t * (y1 - y0)) for t in np.linspace(0, 1, m + 1))
 
+    # Closest node to a pixel (in grid steps: 8 px across, 12 px down).
     def nearest_node(self, px, py):
         d = np.abs(self.node_px[:, 0] - px) / 8 + np.abs(self.node_px[:, 1] - py) / 12
         return int(d.argmin())
 
+    # Same as nearest_node, via the precomputed lookup table (fast, used every decision).
     def node_at(self, px, py):
         xi = int(min(max(px, 0), 159))
         yi = int(min(max(py, 0), PLAY_H - 1))

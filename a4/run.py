@@ -38,10 +38,12 @@ class EpisodeRecorder(gym.Wrapper):
         super().__init__(env)
         self.rows, self.decisions, self.ret = [], 0, 0.0
 
+    # Starts a new episode return.
     def reset(self, **kw):
         self.ret = 0.0
         return self.env.reset(**kw)
 
+    # Counts decisions and logs the episode when it ends.
     def step(self, a):
         obs, r, term, trunc, info = self.env.step(a)
         self.decisions += 1
@@ -94,6 +96,7 @@ def play(agent, setting, episodes, seed_base, trace=False):
     return pd.DataFrame(ep_rows), pd.DataFrame(tr)
 
 
+# Outcome rates and means for one batch of episodes (periodic tests and run.json).
 def summarise(df):
     out = {k: float((df.outcome == k).mean()) for k in ("success", "failure", "timeout")}
     out.update(mean_return=float(df.ret.mean()), mean_pellets=float(df.pellets.mean()),
@@ -101,12 +104,14 @@ def summarise(df):
     return out
 
 
+# Library versions, stored in run.json for reproducibility.
 def versions():
     import ale_py, stable_baselines3, torch
     return dict(python=platform.python_version(), gymnasium=gym.__version__, ale_py=ale_py.__version__,
                 numpy=np.__version__, stable_baselines3=stable_baselines3.__version__, torch=torch.__version__)
 
 
+# Machine and CPU, stored in run.json (runtimes depend on them).
 def hardware():
     cpu = platform.processor() or platform.machine()
     try:
@@ -119,6 +124,7 @@ def hardware():
     return dict(host=platform.node(), cpu=cpu, cores=os.cpu_count(), system=platform.platform())
 
 
+# Turns --hp key=value pairs into a dict (values parsed as JSON when possible).
 def parse_hp(items):
     hp = {}
     for it in items or []:
@@ -130,6 +136,7 @@ def parse_hp(items):
     return hp
 
 
+# Train -> periodic tests -> save -> final evaluation (B agents also in D) -> run.json.
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--algo", choices=["q", "ppo"], required=True)
@@ -170,6 +177,7 @@ def main(argv=None):
 
     tests, test_time = [], 0.0
 
+    # Every test_every decisions: 20 test episodes without learning; their time is not counted as training.
     def on_step(t):
         nonlocal test_time
         if t % a.test_every == 0:
