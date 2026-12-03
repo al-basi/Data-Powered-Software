@@ -8,6 +8,27 @@ pip install -r requirements-a4.txt --extra-index-url https://download.pytorch.or
 python -m scripts.check_env          # sanity checks (maze graph, pellets, ghosts, random baseline)
 ```
 
+## Reproduce the main experiment (one command)
+
+```bash
+JOBS=20 PYTHON=.venv/bin/python bash scripts/run_main.sh    # 30 runs: Q(λ) and PPO × A, B, C × seeds 0–4, B agents also on D
+python -m scripts.summarise results/main                    # Part 2 tables + learning curves -> results/summary/
+```
+
+About 10–15 minutes on a 12-core AMD Ryzen 9 7900X with 20 parallel jobs; it uses the tuned config in `a4/tuned_hp.json`.
+
+## Records
+
+Everything the report cites, as produced by the commands below, is in the GitHub release
+[`a4-results-v3`](https://github.com/al-basi/Data-Powered-Software/releases/tag/a4-results-v3). Unzip both files in
+the repo root:
+
+- `A4_results_main.zip` → `results/main/` (main experiment, incl. the per-decision traces used in Part 4)
+- `A4_results_extra.zip` → `results/tune/`, `results/part3/`, `results/diag/`, `results/cross/`
+
+Summaries (`results/summary/`, `results/states/`) are in git. Each run's `run.json` records its config, seed,
+package versions and hardware; `requirements-a4.txt` pins the versions.
+
 ## Run
 
 ```bash
