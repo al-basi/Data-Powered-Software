@@ -41,6 +41,8 @@ def run_rows(root):
                 mean_return=e.ret.mean(), mean_pellets=e.pellets.mean(),
                 len_success=succ.length.mean() if len(succ) else np.nan,
                 len_failure=fail.length.mean() if len(fail) else np.nan,
+                n_success=len(succ), n_failure = len(fail),
+                decisions_per_s=info["training_decisions"] / info["runtime_s"]["train"],
                 train_decisions=info["training_decisions"], train_s=info["runtime_s"]["train"],
                 episodes=len(e), cpu=info["hardware"]["cpu"]))
     return pd.DataFrame(rows)
@@ -48,10 +50,14 @@ def run_rows(root):
 
 # Mean and sd over seeds per group, plus the per-seed success list.
 def agg(df, keys):
-    m = ["success", "failure", "timeout", "mean_return", "mean_pellets", "len_success", "len_failure", "train_s"]
+    m = ["success", "failure", "timeout", "mean_return", "mean_pellets", "len_success", "len_failure", "train_s", "decisions_per_s"]
     g = df.groupby(keys)
-    out = g[m].mean().add_suffix("_mean").join(g[["success", "failure"]].std(ddof=1).add_suffix("_sd"))
+    out = g[m].mean().add_suffix("_mean").join(g[["success", "failure", "timeout", "mean_return", "train_s"]].std(ddof=1).add_suffix("_sd"))
     out["seeds"] = g.size()
+    out["len_success_seeds"] = g.len_success.count()
+    out["len_failure_seeds"] = g.len_failure.count()
+    out["n_success"] = g.n_success.sum()
+    out["n_failure"] = g.n_failure.sum()
     out["success_by_seed"] = g.success.apply(lambda s: " / ".join(f"{v:.2f}" for v in s))
     return out.reset_index()
 
@@ -108,8 +114,11 @@ def main():
     df.to_csv(out / "part2_by_seed.csv", index=False)
     t = agg(df, ["algo", "trained", "evaluated"])
     t.to_csv(out / "part2_table.csv", index=False)
-    cols = ["algo", "trained", "evaluated", "seeds", "success_mean", "success_sd", "success_by_seed", "failure_mean",
-            "timeout_mean", "mean_return_mean", "len_success_mean", "len_failure_mean", "train_s_mean"]
+    cols = ["algo", "trained", "evaluated", "seeds", "success_mean", "success_sd", "success_by_seed",
+            "failure_mean", "failure_sd", "timeout_mean", "timeout_sd", "mean_return_mean", "mean_return_sd",
+            "len_success_mean", "len_success_seeds", "n_success",
+            "len_failure_mean", "len_failure_seeds", "n_failure",
+            "train_s_mean", "train_s_sd", "decisions_per_s_mean"]
     to_md(t, cols, out / "part2_table.md")
     print(t[cols].round(2).to_string(index=False))
     print("hardware:", df.cpu.unique().tolist())
